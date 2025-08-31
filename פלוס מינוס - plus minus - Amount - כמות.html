@@ -1,0 +1,150 @@
+<!DOCTYPE HTML>
+<html lang="en-US">
+<head>
+<meta charset="UTF-8">
+<title>Plus Minus</title>
+<script type="text/javascript" src="https://ajax.googleapis.com/ajax/libs/jquery/1.11.3/jquery.min.js"></script>
+
+<style type="text/css">
+/* Start demo */
+*{-moz-box-sizing:border-box;-webkit-box-sizing:border-box;box-sizing:border-box;}
+button{cursor:pointer;}
+.clear{clear:both;}
+body{text-align:center;}
+/* End demo */
+
+
+.plus-minus-wrap {
+	display: inline-block;
+	width: 140px;
+	height: 32px;
+	text-align: center;
+	border-radius: 100px;
+	border: 1px solid #AFB1CD;
+	overflow: hidden;
+}
+.js-plus-amount,
+.js-minus-amount {
+	background: #F8F8FA;
+	float: right;
+	width: 31%;
+	height: 100%;
+	line-height: inherit;
+	font-size: 18px;
+	text-align: center;
+	color: #868999;
+	padding: 0;
+	border: none;
+	-webkit-transition: all 0.2s ease;
+	transition: all 0.2s ease;
+}
+.js-minus-amount.disabled {
+	cursor: default;
+	opacity: 0.5;
+}
+.js-plus-amount:hover,
+.js-minus-amount:not(.disabled):hover {
+	background: #E2E3EC;
+}
+.js-plus-amount {
+	border-left: 1px solid #E2E3EC;
+}
+.js-minus-amount {
+	border-right: 1px solid #E2E3EC;
+}
+.js-minus-amount::after {
+	content: "";
+	background: #868999;
+	width: 10px;
+	height: 1px;
+	display: inline-block;
+	vertical-align: middle;
+}
+.js-plus-minus-field {
+	float: right;
+	width: 38%;
+	height: 100%;
+	line-height: inherit;
+	color: #868999;
+	text-align: center !important;
+	margin: 0;
+	border: none;
+	border-radius: 0;
+	font-family: inherit;
+	font-size: 18px;
+	padding: 0;
+}
+</style>
+
+</head>
+<body style="text-align:center;font-family:arial;">
+
+	<div class="js-plus-minus-product-item">
+	
+		<div class="plus-minus-wrap" data-jumps="1" data-min="1">
+			<button type="button" class="js-plus-amount" aria-label="הוספה">+</button>
+			<input type="tel" name="CartItems(-1).amount" value="1" readonly="true" class="js-plus-minus-field" />
+			<button type="button" class="js-minus-amount" aria-label="הפחתה"></button>
+			<div class="clear"></div>
+		</div>
+	
+	</div>
+	
+<script type="text/javascript">
+//--------------------------------------------
+//plus minus +/-
+jQuery('.js-minus-amount').each(function(){
+	var wrap = jQuery(this).closest('.plus-minus-wrap');
+	if(wrap.find('.js-plus-minus-field').val() == 1){
+		wrap.find('.js-minus-amount').addClass('disabled');
+	}
+});
+jQuery('body').on('click','.js-plus-amount',function(){
+	var self = jQuery(this);
+	var wrap = self.closest('.plus-minus-wrap');
+	var jumps = parseInt(wrap.data('jumps'),10);
+	var amount = parseInt(wrap.find('.js-plus-minus-field').val(),10);
+	amount += jumps;
+	wrap.find('.js-plus-minus-field').val(amount);
+	var qItem = self.closest('.js-plus-minus-product-item').find('[data-quantity]');
+	if(qItem.length){
+		qItem.attr('data-quantity',amount);
+	}
+	if(wrap.find('.js-minus-amount').hasClass('disabled')){
+		wrap.find('.js-minus-amount').removeClass('disabled');
+	}
+});
+jQuery('body').on('click','.js-minus-amount',function(){
+	var self = jQuery(this);
+	var wrap = self.closest('.plus-minus-wrap');
+	var jumps = parseInt(wrap.data('jumps'),10);
+	var min = parseInt(wrap.data('min'),10);
+	var amount = parseInt(wrap.find('.js-plus-minus-field').val(),10);
+	if(amount > min){
+		if(self.hasClass('disabled')){
+			self.removeClass('disabled');
+		}
+		amount -= jumps;
+		wrap.find('.js-plus-minus-field').val(amount);
+		var qItem = self.closest('.js-plus-minus-product-item').find('[data-quantity]');
+		if(qItem.length){
+			qItem.attr('data-quantity',amount);
+		}
+		if(amount == 1){
+			self.addClass('disabled');
+		}
+	}else{
+		self.addClass('disabled');
+	}
+});
+jQuery('body').on('change','.js-plus-minus-field',function(){
+	var self = jQuery(this);
+	if(self.val() == '' || self.val() < 1 || /[^0-9]/.test(self.val())){
+		self.val(1);
+	}
+});
+//--------------------------------------------
+</script>
+	
+</body>
+</html>
